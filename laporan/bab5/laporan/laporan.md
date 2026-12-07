@@ -3,7 +3,7 @@
 
 **Nama**: Mohammad Affan Hendi Firmansyah  
 **NIM**: 3126640049  
-**Kelas**: 1 IT-B S.Tr.Lj   
+**Kelas**: 1 IT-B S.Tr.Lj  
 **Tanggal pelaksanaan**: 29 September 2026  
 
 ---
@@ -18,7 +18,7 @@
 
 ---
 
-## 2. Dasar Teori: Persistensi Data, Lifecycle, dan Integritas Database
+## 2. Dasar Teori Singkat
 
 Dalam arsitektur layanan berbasis kontainer, basis data relasional diklasifikasikan sebagai *stateful service* yang memerlukan perlakuan arsitektural berbeda dibandingkan aplikasi *stateless*:
 
@@ -32,10 +32,46 @@ Dalam arsitektur layanan berbasis kontainer, basis data relasional diklasifikasi
 
 ---
 
-## 3. Langkah Praktikum & Bukti Eksekusi
+## 3. Alat dan Lingkungan
 
-### 3.1 Penyiapan Lingkungan, Variabel `.env`, dan Deklarasi Compose
+| Komponen | Spesifikasi |
+|---|---|
+| **Host OS** | Windows 11 dengan WSL2 |
+| **Distribusi Linux** | Ubuntu 26.04 LTS (*Resolute Raccoon*) |
+| **Pengguna Eksekusi** | `affan` (non-root) |
+| **Direktori Kerja** | `~/docker-lab/bab-5/docker_devops` |
+| **Docker Engine** | Docker CE `29.7.2` dengan plugin Docker Compose |
+| **Basis Data** | `postgres:16-alpine` (PostgreSQL `16.15`) |
+| **GUI Administrasi** | `dpage/pgadmin4:latest` |
+| **Volume** | `docker_devops_pg-data`, `docker_devops_pgadmin-data` |
+| **Jaringan** | Bridge `data-net` |
+| **Port Host** | `127.0.0.1:5432` (PostgreSQL) dan `127.0.0.1:5050` (pgAdmin), hanya loopback |
+| **Skrip Pendukung** | `init/01-schema.sql`, `scripts/backup.sh`, `scripts/restore-test.sh` |
+
+---
+
+## 4. Langkah Praktikum dan Troubleshooting
+
+### 4.1 Penyiapan Lingkungan, Variabel `.env`, dan Deklarasi Compose
 Lingkungan kerja disiapkan pada direktori `~/docker-lab/bab-5/docker_devops` dengan struktur sub-direktori `init/`, `backup/`, `pgadmin/`, dan `scripts/`. Kredensial disimpan pada file `.env` dengan izin berkas ketat (`chmod 600`), sedangkan deklarasi multi-service diatur dalam `compose.yaml`:
+
+![Inisialisasi proyek docker_devops](../assets/Screenshot%202026-09-29%20102529.png)
+*Gambar 4.1: Inisialisasi proyek `docker_devops` melalui Composer: package discovery, tidak ada advisory kerentanan, dan application key berhasil dibuat.*
+
+![Penyalinan .env dan chmod 600](../assets/Screenshot%202026-09-29%20102556.png)
+*Gambar 4.2: Isi direktori proyek, penyalinan `.env.example` menjadi `.env`, dan pembatasan izin berkas dengan `chmod 600 .env`.*
+
+![Variabel lingkungan .env](../assets/Screenshot%202026-09-29%20102613.png)
+*Gambar 4.3: Variabel lingkungan PostgreSQL dan pgAdmin pada `.env` (kredensial khusus laboratorium).*
+
+![Pembuatan sub-direktori](../assets/Screenshot%202026-09-29%20102702.png)
+*Gambar 4.4: Pembuatan sub-direktori `init`, `backup`, `pgadmin`, dan `scripts`.*
+
+![Isi .gitignore](../assets/Screenshot%202026-09-29%20102834.png)
+*Gambar 4.5: Aturan `.gitignore` agar `.env`, berkas dump, checksum, dan `backup.log` tidak ikut ter-commit.*
+
+![compose.yaml pada editor](../assets/Screenshot%202026-09-29%20102905.png)
+*Gambar 4.6: Isi `compose.yaml` pada editor yang mendeklarasikan layanan `postgres-db` dan `pgadmin`, healthcheck, volume, dan network `data-net`.*
 
 ```yaml
 services:
@@ -74,45 +110,67 @@ volumes: { pg-data: , pgadmin-data: }
 networks: { data-net: { driver: bridge } }
 ```
 
-### 3.2 Inisialisasi Otomatis Skema Basis Data
+![Validasi docker compose config](../assets/Screenshot%202026-09-29%20103330.png)
+*Gambar 4.7: Cuplikan `docker compose config` menampilkan nama volume `docker_devops_pg-data` dan `docker_devops_pgadmin-data` serta daftar layanan.*
+
+### 4.2 Inisialisasi Otomatis Skema Basis Data
 Skrip `init/01-schema.sql` dipetakan ke `/docker-entrypoint-initdb.d:ro`. Saat pertama kali container `postgres-db` dijalankan pada volume kosong, PostgreSQL secara otomatis menjalankan skrip DDL/DML tersebut:
 
-![Log Inisialisasi Skema SQL](../assets/Screenshot%202026-09-29%20103509.png)
-*Gambar 1: Output log kontainer membuktikan eksekusi 01-schema.sql, pembuatan tabel students, insert data awal, dan transisi ke status ready.*
+![Skrip 01-schema.sql](../assets/Screenshot%202026-09-29%20102936.png)
+*Gambar 4.8: Isi `init/01-schema.sql`: pembuatan tabel `students`, data awal dua mahasiswa, dan indeks `idx_students_name`.*
 
-### 3.3 Akses Dashboard Administrasi pgAdmin 4
+![Menjalankan docker compose up](../assets/Screenshot%202026-09-29%20103352.png)
+*Gambar 4.9: Eksekusi `docker compose up -d` yang menarik image `dpage/pgadmin4:latest` dan `postgres:16-alpine`.*
+
+![Log Inisialisasi Skema SQL](../assets/Screenshot%202026-09-29%20103509.png)
+*Gambar 4.10: Output log kontainer membuktikan eksekusi 01-schema.sql, pembuatan tabel students, insert data awal, dan transisi ke status ready.*
+
+### 4.3 Akses Dashboard Administrasi pgAdmin 4
 Layanan pgAdmin dijalankan pada port loopback 5050 dan membaca konfigurasi otomatis dari `pgadmin/servers.json` yang meregistrasikan server PostgreSQL Bab 5:
 
-![Dashboard GUI pgAdmin 4](../assets/Screenshot%202026-09-29%20105153.png)
-*Gambar 2: Antarmuka Web GUI pgAdmin 4 pada port 5050 menampilkan server PostgreSQL Bab 5 dalam grup Laboratorium DevSecOps.*
+![Konfigurasi servers.json](../assets/Screenshot%202026-09-29%20103002.png)
+*Gambar 4.11: Konfigurasi `pgadmin/servers.json` yang meregistrasikan server "PostgreSQL Bab 5" (host `postgres-db`, port 5432) secara otomatis.*
 
-### 3.4 Validasi Skema Relasional dan Data Awal via CLI `psql`
+![Dashboard GUI pgAdmin 4](../assets/Screenshot%202026-09-29%20105153.png)
+*Gambar 4.12: Antarmuka Web GUI pgAdmin 4 pada port 5050 menampilkan server PostgreSQL Bab 5 dalam grup Laboratorium DevSecOps.*
+
+### 4.4 Validasi Skema Relasional dan Data Awal via CLI `psql`
 Pemeriksaan struktur skema dan data awal dilakukan langsung di dalam kontainer database menggunakan utility terminal `psql`:
 
 ![Verifikasi Skema CLI psql](../assets/Screenshot%202026-09-29%20105215.png)
-*Gambar 3: Verifikasi CLI psql membuktikan relasi tabel students terbentuk sempurna dan memuat 2 baris rekaman awal mahasiswa.*
+*Gambar 4.13: Verifikasi CLI psql membuktikan relasi tabel students terbentuk sempurna dan memuat 2 baris rekaman awal mahasiswa.*
 
-### 3.5 Pengujian Ketahanan Persistensi Named Volume
+![Pemeriksaan status layanan](../assets/Screenshot%202026-09-29%20105548.png)
+*Gambar 4.14: Pemeriksaan `docker compose ps`, log `postgres-db`, `pg_isready`, `SELECT version()` (PostgreSQL 16.15), `docker volume ls`, dan `docker system df -v`.*
+
+### 4.5 Pengujian Ketahanan Persistensi Named Volume
 Untuk membuktikan persistensi data, ditambahkan baris baru (`31230003`, 'Mahasiswa Tiga'). Seluruh kontainer dan jaringan kemudian dihancurkan menggunakan `docker compose down`, lalu dihidupkan kembali via `docker compose up -d`:
 
 ![Uji Persistensi Volume](../assets/Screenshot%202026-09-29%20105403.png)
-*Gambar 4: Pengujian persistensi volume: record ketiga tersimpan utuh setelah siklus docker compose down dan docker compose up -d.*
+*Gambar 4.15: Pengujian persistensi volume: record ketiga tersimpan utuh setelah siklus docker compose down dan docker compose up -d.*
 
-### 3.6 Pembuatan Logical Backup dan Audit Integritas SHA-256
+### 4.6 Pembuatan Logical Backup dan Audit Integritas SHA-256
 Pencadangan basis data dieksekusi melalui skrip `./scripts/backup.sh` menggunakan utility `pg_dump` dengan format custom archive (`-Fc`) serta verifikasi kriptografis:
 
-![Eksekusi Backup dan Checksum](../assets/Screenshot%202026-09-29%20105427.png)
-*Gambar 5: Eksekusi skrip backup otomatis menghasilkan file dump biner custom (3.4 KB) dan checksum SHA-256 terverifikasi OK.*
+![Skrip backup.sh](../assets/Screenshot%202026-09-29%20103026.png)
+*Gambar 4.16: Isi `scripts/backup.sh`: memuat `.env`, menjalankan `pg_dump --format custom`, lalu membuat checksum SHA-256.*
 
-### 3.7 Validasi Pemulihan Data (Restore Test) pada Database Terisolasi
+![Eksekusi Backup dan Checksum](../assets/Screenshot%202026-09-29%20105427.png)
+*Gambar 4.17: Eksekusi skrip backup otomatis menghasilkan file dump biner custom (3.4 KB) dan checksum SHA-256 terverifikasi OK.*
+
+### 4.7 Validasi Pemulihan Data (Restore Test) pada Database Terisolasi
 Validasi keandalan cadangan diuji menggunakan skrip `./scripts/restore-test.sh` yang memulihkan data ke database baru `labdb_restore_test` tanpa menyentuh database operasional utama:
 
+![Skrip restore-test.sh](../assets/Screenshot%202026-09-29%20103102.png)
+*Gambar 4.18: Isi `scripts/restore-test.sh`: verifikasi checksum, membuat ulang database `labdb_restore_test`, `pg_restore`, dan menghitung jumlah baris.*
+
+![Compose down dan up postgres-db](../assets/Screenshot%202026-09-29%20105625.png)
+*Gambar 4.19: Siklus `docker compose down` lalu `docker compose up -d postgres-db` serta penghapusan database uji lama sebelum restore test.*
+
 ![Validasi Restore Terisolasi](../assets/Screenshot%202026-09-29%20105456.png)
-*Gambar 6: Uji restore terisolasi ke database labdb_restore_test membuktikan pemulihan 3 record data dengan integritas sempurna.*
+*Gambar 4.20: Uji restore terisolasi ke database labdb_restore_test membuktikan pemulihan 3 record data dengan integritas sempurna.*
 
----
-
-## 4. Analisis Masalah dan Diagnostik (Wajib)
+### 4.8 Troubleshooting dan Diagnostik
 
 1. **Mekanisme Skip Inisialisasi Script pada Volume Non-Kosong**:
    - *Temuan*: Penambahan berkas SQL baru pada `init/` tidak dieksekusi saat kontainer direstart.
@@ -126,26 +184,44 @@ Validasi keandalan cadangan diuji menggunakan skrip `./scripts/restore-test.sh` 
 
 ---
 
-## 5. Analisis Risiko Keamanan & Operasional (DevSecOps) (Wajib)
+## 5. Hasil Pengujian
+
+### 5.1 Hasil Perintah Utama
+
+| Pemeriksaan | Hasil Aktual | Status | Keterangan |
+|---|---|---|---|
+| Inisialisasi skema | `01-schema.sql` dieksekusi, tabel `students` dan 2 baris awal terbentuk | **Terpenuhi** | Langkah 4.2 |
+| `docker compose ps` | `postgres-db` `healthy`, `pgadmin` `Up`, port hanya pada `127.0.0.1` | **Terpenuhi** | Langkah 4.4 |
+| `SELECT version();` | PostgreSQL `16.15` on x86_64-pc-linux-musl | **Terpenuhi** | Langkah 4.4 |
+| Dashboard pgAdmin | Server *PostgreSQL Bab 5* terdaftar otomatis | **Terpenuhi** | Langkah 4.3 |
+| Uji persistensi volume | Baris ketiga tetap ada setelah `down` lalu `up -d` | **Terpenuhi** | Langkah 4.5 |
+| `scripts/backup.sh` | Dump custom 3.4 KB dan checksum SHA-256 `OK` | **Terpenuhi** | Langkah 4.6 |
+| `scripts/restore-test.sh` | Restore ke `labdb_restore_test` berisi 3 baris | **Terpenuhi** | Langkah 4.7 |
+
+---
+
+## 6. Threat Statement
+
+- **Aset yang Dilindungi**: Data tabel `students` pada volume `pg-data`, kredensial PostgreSQL dan pgAdmin di `.env`, berkas cadangan `backup/*.dump` beserta checksum-nya.
+- **Aktor Ancaman**: Penyerang jaringan yang memindai port basis data, pengguna lokal atau repositori Git yang dapat membaca `.env` dan berkas dump, serta penyerang aplikasi yang memanfaatkan SQL Injection.
+- **Jalur Serangan**:
+  1. *Brute force port 5432*: bila port dipublikasikan ke `0.0.0.0`, basis data dapat diserang dari luar host.
+  2. *Kebocoran kredensial dan dump*: `.env` atau `backup/*.dump` yang ter-commit memberi akses penuh ke data.
+  3. *Hak akses berlebih*: aplikasi memakai superuser `labuser` sehingga SQL Injection berdampak pada seluruh basis data.
+- **Dampak**: Pencurian atau manipulasi data mahasiswa, hilangnya data permanen bila volume terhapus tanpa cadangan teruji, serta gangguan ketersediaan layanan.
+
+---
+
+## 7. Analisis
+
+### 7.1 Analisis Risiko Keamanan dan Operasional
 
 1. **Risiko Kredensial Plaintext pada File Compose**: Menyimpan kata sandi secara mentah pada berkas konfigurasi rentan terbaca via `docker inspect` atau riwayat repositori Git. Kredensial produksi wajib disuntikkan melalui *Docker Secrets* (`_FILE` convention) atau Secret Manager terenkripsi (HashiCorp Vault).
 2. **Paparan Port Database Host (Port Binding 5432)**: Memublikasikan port 5432 ke `0.0.0.0` membuka permukaan serangan terhadap brute force eksternal. Praktikum memitigasinya dengan membatasi binding ke loopback `127.0.0.1:5432`. Pada arsitektur produksi, port database seharusnya diisolasi murni di jaringan privat tanpa published port ke host (*Zero Trust*).
 3. **Radius Ledakan Superuser & Prinsip Least Privilege**: Menjalankan koneksi aplikasi menggunakan superuser `labuser` memperluas *blast radius* jika terjadi SQL Injection. Standar DevSecOps mewajibkan pemisahan peran: user DDL untuk migrasi skema dan user DML dengan hak akses terbatas (hanya SELECT/INSERT/UPDATE) untuk aplikasi runtime.
 4. **Bahaya Kehilangan Data via `docker compose down -v`**: Flag `-v` menghapus seluruh *named volume* secara permanen tanpa konfirmasi. Tanpa strategi pencadangan otomatis di luar host, eksekusi perintah ini mengakibatkan bencana hilangnya data secara permanen (*catastrophic data loss*).
 
----
-
-## 6. Rekomendasi Perbaikan untuk Lingkungan Produksi (Wajib)
-
-1. **Manajemen Kredensial via Docker Secrets / Vault**: Gantikan variabel environment plaintext dengan Docker Secrets (`_FILE` convention) atau HashiCorp Vault dengan rotasi berkala.
-2. **Pencadangan Kontinu 3-2-1 & WAL Archiving (PITR)**: Terapkan *Write-Ahead Log (WAL) archiving* menggunakan `pgBackRest` ke cloud object storage (S3/MinIO) terenkripsi guna mendukung pemulihan *Point-in-Time Recovery* (PITR) sesuai target RPO/RTO.
-3. **Database Connection Pooling (PgBouncer)**: Pasang PgBouncer sebagai connection pooler untuk mengoptimalkan alokasi memori dan mencegah *connection starvation* akibat lonjakan beban mikroservis.
-4. **Enkripsi End-to-End & Storage at Rest**: Wajibkan enkripsi TLS penuh pada koneksi client-database (`ssl=on`) dan terapkan enkripsi blok penyimpanan fisik pada host.
-5. **Otomasi Disaster Recovery Drill**: Integrasikan skrip pengujian restore otomatis berkala pada pipeline CI/CD untuk memastikan integritas cadangan secara berkelanjutan.
-
----
-
-## 7. Evaluasi dan Latihan Mandiri
+### 7.2 Jawaban Evaluasi dan Latihan Mandiri
 
 1. **Mengapa init script tidak dijalankan ulang saat volume lama masih ada?**  
    *Jawaban*: Skrip entrypoint resmi PostgreSQL (`docker-entrypoint.sh`) memeriksa apakah direktori klaster `$PGDATA/base` telah memiliki data. Jika direktori tersebut tidak kosong, proses inisialisasi pada `/docker-entrypoint-initdb.d/` sengaja dilewati guna melindungi integritas data eksisting dari bahaya penimpaan (*overwrite*) atau benturan skema (*constraint violation*). Evolusi skema lanjutan harus dikelola menggunakan alat migrasi database terkelola (seperti Flyway, Liquibase, atau Prisma).
@@ -162,6 +238,28 @@ Validasi keandalan cadangan diuji menggunakan skrip `./scripts/restore-test.sh` 
 
 ---
 
-## 8. Kesimpulan
+## 8. Tindak Lanjut
+
+Rekomendasi perbaikan untuk lingkungan produksi:
+
+1. **Manajemen Kredensial via Docker Secrets / Vault**: Gantikan variabel environment plaintext dengan Docker Secrets (`_FILE` convention) atau HashiCorp Vault dengan rotasi berkala.
+2. **Pencadangan Kontinu 3-2-1 & WAL Archiving (PITR)**: Terapkan *Write-Ahead Log (WAL) archiving* menggunakan `pgBackRest` ke cloud object storage (S3/MinIO) terenkripsi guna mendukung pemulihan *Point-in-Time Recovery* (PITR) sesuai target RPO/RTO.
+3. **Database Connection Pooling (PgBouncer)**: Pasang PgBouncer sebagai connection pooler untuk mengoptimalkan alokasi memori dan mencegah *connection starvation* akibat lonjakan beban mikroservis.
+4. **Enkripsi End-to-End & Storage at Rest**: Wajibkan enkripsi TLS penuh pada koneksi client-database (`ssl=on`) dan terapkan enkripsi blok penyimpanan fisik pada host.
+5. **Otomasi Disaster Recovery Drill**: Integrasikan skrip pengujian restore otomatis berkala pada pipeline CI/CD untuk memastikan integritas cadangan secara berkelanjutan.
+
+---
+
+## 9. Kesimpulan
 
 Praktikum Bab 5 membuktikan keberhasilan orkestrasi layanan basis data PostgreSQL 16 Alpine dan pgAdmin 4 menggunakan Docker Compose dengan arsitektur berorientasi ketahanan (*resilience*) dan tata kelola DevSecOps. Mekanisme otomasi inisialisasi skema `/docker-entrypoint-initdb.d/` sukses mengeksekusi DDL/DML awal saat volume pertama kali dibuat, sementara *Docker Named Volume* (`pg-data`) terbukti menjamin persistensi data melintasi siklus `docker compose down` dan `up -d`. Keandalan stack diperkuat oleh healthcheck `pg_isready` dengan sinkronisasi dependensi `service_healthy`. Prosedur pencadangan logis `pg_dump -Fc` terverifikasi aman melalui audit hash SHA-256 dan berhasil diuji pemulihannya secara terisolasi ke database `labdb_restore_test` dengan integritas 100%. Dari sisi DevSecOps, isolasi jaringan privat `data-net`, restriksi port binding ke loopback `127.0.0.1`, perlindungan hak akses `.env` (`chmod 600`), mitigasi risiko `down -v`, serta perancangan pemisahan hak akses superuser telah meletakkan fondasi operasional database yang aman dan andal sesuai standar industri.
+
+---
+
+## 10. Referensi
+
+1. Ferry Astika Saputra, "Bab 5 — Database Service di Docker: PostgreSQL," repository DevSecOps PENS, `bab-05.md`: https://github.com/ferryas-pens/devsecops/blob/main/bab-05.md
+2. Docker Hub, *postgres Official Image* (inisialisasi `/docker-entrypoint-initdb.d`).
+3. PostgreSQL Documentation, *pg_dump*, *pg_restore*, dan *pg_isready*.
+4. pgAdmin Documentation, *Container Deployment* (`servers.json`).
+5. OWASP, *Database Security Cheat Sheet*.

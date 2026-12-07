@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alur Praktikum Bab 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE learning, an interactive lab handout the student keeps open beside the terminal
+   IDEA a lab route poster turned console: the route is the navigator, one station open at a time
+   PICTURE the route A to J with the gate junction, plus a live topology per step whose flows light up one by one
+   COLOUR oxford blue band, white panels, magenta for the gate, alerts and the active station; night oxford #070f26
+   TYPE Red Hat Display 700 + Red Hat Text, Red Hat Mono for commands
+   LAYOUT band with title, progress and route; tab row; one step card (text left, criteria right, topology below, prev/next); phone: route vertical, card stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#ffffff,#0f1c40);--ink:light-dark(#0d1530,#e6ebf7);--muted:light-dark(#4a5472,#a5b0cc);--line:light-dark(#d5dbea,#25345e);--band:#0b1f4b;--bandsoft:#b9c6e6;--mag:light-dark(#c40d52,#ff4f8b);--magsoft:light-dark(#fde7ef,#3a1030);--code:light-dark(#eef1f8,#0a1533);--ctr:light-dark(#0b1f4b,#2c4c9c);--zone1:rgba(255,255,255,.04);--zone2:rgba(255,255,255,.09)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff;padding-bottom:18px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 28px}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 "Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+.lede{color:var(--bandsoft);max-width:70ch;margin:10px 0 0;font-size:17px}
+.prog{min-width:15em;display:grid;gap:6px;font-size:14px;color:var(--bandsoft)}
+.prog b{color:#fff;font-size:17px}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .3s}
+.linkbtn{background:none;border:0;padding:0;color:var(--bandsoft);font:inherit;text-decoration:underline;cursor:pointer;justify-self:start;min-height:24px}
+.pre{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;padding:0;list-style:none;color:var(--bandsoft);font-size:14px}
+.pre b{color:#fff;font-weight:600}
+.fig{position:relative;margin-top:16px;height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig a{cursor:pointer;outline:none}
+.fig a:focus-visible .ring{stroke:#fff;stroke-width:3;stroke-dasharray:4 3}
+.tabs{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding-block:0}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tabs a{flex:none;display:inline-flex;align-items:center;min-height:48px;padding:0 14px;color:var(--muted);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--mag)}
+.tabs a:focus-visible{outline:2px solid var(--mag);outline-offset:-2px}
+code{font:13.5px "Red Hat Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.4vw,26px)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:center;margin-bottom:16px}
+.badge{width:48px;height:48px;border-radius:50%;background:var(--ctr);color:#fff;display:grid;place-items:center;font:700 20px "Red Hat Display",sans-serif}
+.gate .badge{background:var(--mag);border-radius:9px;transform:rotate(45deg)}
+.gate .badge span{transform:rotate(-45deg)}
+.phase{font-size:14px;color:var(--muted);margin:0}
+h2{font:700 clamp(24px,2.8vw,32px)/1.1 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:2px 0 0;text-wrap:balance}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px "Red Hat Text",sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.body{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px}
+.why{margin:0 0 14px;max-width:68ch}
+.cmd{position:relative;background:var(--code);border-radius:8px;border:1px solid var(--line)}
+.cmd pre{margin:0;padding:42px 14px 12px;font:13.5px/1.6 "Red Hat Mono",ui-monospace,monospace;overflow-x:auto;white-space:pre}
+.copy{position:absolute;top:6px;right:6px;min-height:32px;padding:4px 10px;font:500 13px "Red Hat Text",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.files li{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.files b{display:block}
+.side{display:grid;gap:12px;align-content:start}
+.side h3{font:600 13px "Red Hat Text",sans-serif;color:var(--muted);margin:0 0 3px}
+.side p{margin:0;font-size:15px}
+.ok{background:var(--magsoft);border-radius:8px;padding:10px 12px}
+.ok h3{color:var(--mag)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;padding:2px 9px;border:1px solid var(--line);border-radius:999px;font-size:13px;white-space:nowrap}
+.fail{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.topo{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.thead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.thead h3{font:700 19px "Red Hat Display",sans-serif;margin:0}
+.tctl{display:flex;flex-wrap:wrap;gap:8px}
+.kinds{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 12px;font-size:13px;color:var(--muted)}
+.kinds span{display:inline-flex;align-items:center;gap:6px}
+.tfig{position:relative}
+.tfig>svg{display:block;width:100%;overflow:visible}
+.tfig [data-e],.tfig .nd{transition:opacity .2s}
+.tfig.focus [data-e]{opacity:.1}
+.tfig.focus [data-e].on{opacity:1}
+.tfig.focus .nd{opacity:.28}
+.tfig.focus .nd.on{opacity:1}
+.tfig .hit{cursor:pointer}
+.now{min-height:1.6em;margin:10px 0 0;font-size:15px}
+.now b{color:var(--mag)}
+.tleg{margin:10px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(19em,1fr));gap:4px 16px}
+.tleg button{display:flex;gap:9px;align-items:flex-start;width:100%;min-height:44px;padding:8px;border:1px solid transparent;border-radius:8px;background:none;color:var(--ink);font:14px/1.45 "Red Hat Text",sans-serif;text-align:left;cursor:pointer}
+.tleg button:hover{background:var(--code)}
+.tleg button[aria-pressed=true]{background:var(--code);border-color:var(--ink)}
+.tleg button:focus-visible{outline:2px solid var(--mag);outline-offset:1px}
+.num{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 13px "Red Hat Text",sans-serif}
+.num.al{border-color:var(--mag);color:var(--mag);border-style:dashed}
+.snav{display:flex;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}
+.snav .btn{max-width:100%;text-decoration:none;display:inline-flex;align-items:center}
+.snav .btn[aria-disabled=true]{opacity:.4;pointer-events:none}
+.intro{color:var(--muted);margin:0 0 16px;max-width:70ch}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap;width:3em}
+td a{color:var(--ink);font-weight:600}
+.foot{color:var(--muted);font-size:14px}
+@media(max-width:900px){.body{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.shead{grid-template-columns:auto minmax(0,1fr)}.shead .btn{grid-column:1/-1}.snav .btn{flex:1 1 100%}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);color:var(--muted);font-size:13px;flex:none}}
+@media(prefers-reduced-motion:reduce){.tfig [data-e],.tfig .nd,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Alur praktikum Bab 8</h1>
+        <p class="lede">Hardening container, secret, Trivy, dan private registry dalam sebelas langkah. Pilih stasiun di rute untuk membuka langkahnya, lalu tandai selesai setelah kriterianya terpenuhi.</p>
+      </div>
+      <div class="prog" aria-live="polite">
+        <span><b id="pcount">0 dari 11</b> langkah selesai</span>
+        <div class="bar"><i id="pbar"></i></div>
+        <button class="linkbtn" type="button" id="reset">Mulai ulang tanda selesai</button>
+      </div>
+    </div>
+    <ul class="pre">
+      <li><b>Platform</b> Linux, atau WSL 2 bila Anda memakai Docker Desktop</li>
+      <li><b>Alat</b> Docker Compose v2, Bash, openssl, curl, Python 3</li>
+      <li><b>Lokasi</b> <code>~/docker-lab/bab-8</code>, jangan di <code>/mnt/c</code></li>
+    </ul>
+    <div class="fig" id="fig"><svg id="route" role="img" aria-label="Rute praktikum langkah A sampai J, dengan cabang BLOCKED dari security gate kembali ke langkah build"></svg></div>
+  </div>
+</header>
+<nav class="band tabs" aria-label="Tampilan">
+  <div class="wrap">
+    <a href="#langkah-a" id="tab-step">Langkah</a>
+    <a href="#kontrol" id="tab-ctl">Peta kontrol</a>
+    <a href="#bukti" id="tab-ev">Artefak bukti</a>
+  </div>
+</nav>
+<main class="band">
+  <div class="wrap" id="view"></div>
+  <p class="wrap foot">Disusun dari <code>cheatsheets/bab-08-cs.md</code> revisi November 2026 untuk buku Tutorial DevSecOps Praktis Berbasis Docker. Nomor kontrol mengikuti Tabel Verifikasi PASS/FAIL pada cheatsheet tersebut. Tanda selesai hanya tersimpan di browser Anda.</p>
+</main>
+<script>
+{
+const ST=[
+{id:"a",k:"A",short:"Siapkan direktori",phase:"Persiapan",title:"Siapkan direktori lab",
+why:"Sebelum ada secret apa pun, kunci dulu direktori secrets/ dan registry/ dengan mode 0700. Dengan begitu, akun lain di komputer yang sama tidak bisa melihat isinya.",
+cmd:"mkdir -p ~/docker-lab/bab-8/{app,secrets,registry/certs,registry/auth,scripts,reports}\ncd ~/docker-lab/bab-8\nchmod 700 secrets registry registry/certs registry/auth\ntouch reports/.gitkeep",
+ok:"Perintah stat -c '%a' secrets registry menampilkan 700.",ev:"Struktur direktori sama dengan yang ada di cheatsheet.",ctl:[],
+fail:"Kalau folder lab berada di /mnt/c, chmod bisa saja tidak berpengaruh. Pindahkan folder ke filesystem WSL, lalu ulangi."},
+{id:"s",k:"S",short:"Tulis 12 berkas",phase:"Persiapan",title:"Tulis Kotak Script 1–12",
+why:"Semua kontrol keamanan Anda tuliskan dulu sebagai kode. Setelah itu, langkah-langkah berikutnya tinggal menjalankan dan membuktikan bahwa kontrol tersebut benar-benar bekerja.",
+files:[["Konfigurasi","Script 1–3: .env.example, .gitignore, .dockerignore"],["Aplikasi","Script 4–6: requirements.txt, app.py, Dockerfile multi-stage UID 10001"],["Runtime","Script 7–8: contoh secret, compose.yaml yang diperkeras"],["Otomasi","Script 9–12: aset registry, scan, push, verifikasi"]],
+ok:"Setiap berkas sudah berada di lokasi yang disebutkan pada Kotak Script masing-masing.",ev:"File .env sudah dibuat dengan cp .env.example .env dan tidak ikut masuk Git.",ctl:[],
+fail:"Ingat, nilai pada file contoh secret hanyalah contoh. Jangan dipakai sebagai secret sungguhan."},
+{id:"b",k:"B",short:"Validasi statis",phase:"Persiapan",title:"Beri izin eksekusi dan validasi statis",
+why:"Salah ketik dan galat sintaks lebih baik ketahuan sekarang, sebelum ada satu pun container yang berjalan.",
+cmd:"chmod +x scripts/*.sh\nfor f in scripts/*.sh; do bash -n \"$f\"; done\npython3 -m py_compile app/app.py\ndocker compose config --quiet",
+ok:"Tidak muncul pesan galat, dan semua perintah selesai dengan exit code 0.",ev:"Keluaran di terminal Anda.",ctl:[],
+fail:"Jika docker compose config mengeluhkan interpolasi variabel, biasanya file .env belum dibuat."},
+{id:"c",k:"C",short:"Secret, sertifikat, akun",phase:"Aset rahasia",title:"Buat secret, sertifikat TLS, dan akun registry",
+why:"Compose memasang secret berbasis file sebagai bind mount, dan mode file di host ikut terbawa apa adanya. Karena itu, file diberi mode 0444 supaya bisa dibaca aplikasi (UID 10001) dan registry yang berjalan tanpa capability DAC. Keamanannya di host tetap terjaga oleh direktori induk bermode 0700.",
+cmd:"chmod 700 secrets\nopenssl rand -hex 32 > secrets/app_secret.txt\nchmod 444 secrets/app_secret.txt\n./scripts/generate-registry-assets.sh\nstat -c '%a %n' secrets secrets/app_secret.txt registry/certs/* registry/auth/*\nopenssl x509 -in registry/certs/domain.crt -noout -dates -ext subjectAltName",
+ok:"Direktori bermode 700, domain.crt 644, sedangkan app_secret.txt, domain.key, dan htpasswd 444. SAN sertifikat memuat localhost dan 127.0.0.1, dan htpasswd berisi hash bcrypt.",ev:"Keluaran perintah stat dan openssl x509.",ctl:[7],
+fail:"Kalau mode file masih 0600, aplikasi akan unhealthy dan registry gagal start dengan pesan permission denied."},
+{id:"d",k:"D",short:"Pahami TLS Engine",phase:"Aset rahasia",title:"Pahami batas validasi TLS Docker Engine",
+why:"Docker Engine menganggap alamat 127.0.0.0/8 sebagai insecure registry, sehingga galat sertifikat diabaikan begitu saja. Artinya, push ke localhost:5000 tidak membuktikan TLS bekerja. Bukti sebenarnya Anda peroleh dari uji curl di langkah F, jadi Anda tidak perlu memasang CA atau me-restart daemon.",
+cmd:"docker info --format '{{json .RegistryConfig.InsecureRegistryCIDRs}}'",
+ok:"Keluarannya memuat 127.0.0.0/8, dan Anda dapat menjelaskan mengapa push bukan bukti validasi sertifikat.",ev:"Catatan analisis di laporan Anda; uji TLS-nya sendiri dijalankan di langkah F.",ctl:[],
+fail:"Lain halnya bila registry memakai nama DNS sungguhan. Di sana CA dipasang di certs.d, dan Engine benar-benar memvalidasinya."},
+{id:"e",k:"E",short:"Build & jalankan",phase:"Runtime",title:"Build image dan jalankan runtime yang diperkeras",
+why:"Di sini image pens-web:1.0 dibangun dari base image yang ditarik ulang. Setelah itu, aplikasi dan registry dijalankan dengan user non-root, rootfs read-only, cap_drop ALL, dan batas resource.",
+cmd:"docker compose build --pull app\ndocker compose up -d app registry\ndocker compose ps\ncurl -fsS http://127.0.0.1:8088/ | python3 -m json.tool",
+ok:"uid dan gid bernilai 10001, secret_ready bernilai true, dan status app healthy.",ev:"Keluaran docker compose ps dan response JSON dari aplikasi.",ctl:[1,7,10],
+fail:"Jika secret_ready bernilai false, kemungkinan mode secret keliru, jadi kembalilah ke langkah C. Jika port tidak menjawab, periksa apakah network diset internal."},
+{id:"f",k:"F",short:"Negative test",phase:"Runtime",title:"Jalankan negative test hardening",
+why:"Cara paling meyakinkan untuk membuktikan sebuah kontrol adalah mencoba melanggarnya. Script ini mencoba menulis ke file milik UID 10001 di rootfs read-only, lalu memeriksa capability, seccomp, secret, Docker socket, dan batas resource, serta mengakses registry tanpa login dan tanpa CA.",
+cmd:"./scripts/verify-hardening.sh\ndocker inspect \"$(docker compose ps -q app)\" --format '{{json .HostConfig}}' > reports/app-hostconfig.json\ndocker image inspect pens-web:1.0 --format '{{json .Config}}' > reports/app-image-config.json",
+ok:"Semua baris bertanda [PASS]. Perintah touch /app/app.py ditolak dengan pesan Read-only file system, curl tanpa CA berhenti dengan exit 60, dan akses anonim ke /v2/ mendapat HTTP 401.",ev:"app-hostconfig.json, app-image-config.json.",ctl:[1,2,3,4,5,6,7,8,9,10,13,14],
+fail:"Satu [FAIL] saja sudah menghentikan script. Perbaiki kontrolnya, bukan script ujinya."},
+{id:"g",k:"G",short:"Scan & gate",phase:"Rantai pasok",gate:1,title:"Pindai image dan tentukan security gate",
+why:"Trivy memindai arsip image tanpa perlu akses ke Docker socket. Keputusan gate hanya didasarkan pada temuan HIGH dan CRITICAL yang sudah ada perbaikannya, tetapi laporan lengkapnya tetap perlu Anda triase. Image ID juga dicatat, supaya image yang nanti di-push benar-benar image yang tadi dipindai. Scanner hanya diberi akses ke app/ dan reports/; secret dan kunci registry tidak ikut terlihat olehnya.",
+cmd:"./scripts/scan-image.sh\ncat reports/gate-status.txt reports/trivy-version.txt reports/scanned-image-id.txt\nsha256sum --check reports/SHA256SUMS",
+ok:"gate-status.txt berisi PASS, dan semua checksum dinyatakan OK.",ev:"trivy-image.json, trivy-gate.txt, trivy-config.txt, trivy-secret.txt, pens-web-1.0.cdx.json, scanned-image-id.txt, trivy-version.txt, SHA256SUMS.",ctl:[11,12],
+fail:"Kalau hasilnya BLOCKED, jangan ubah statusnya secara manual. Perbarui base image atau dependency, kembali ke langkah E untuk build ulang, lalu pindai sekali lagi."},
+{id:"h",k:"H",short:"Registry & push",phase:"Distribusi",title:"Uji registry dan distribusikan image",
+why:"Push baru dilakukan bila gate berstatus PASS dan image ID-nya masih sama dengan yang dipindai. Tag lokal dihapus dulu sebelum pull, agar manifest benar-benar diambil dari registry. Credential pun tetap dihapus oleh trap walaupun script berhenti di tengah jalan.",
+cmd:"curl -s -o /dev/null -w 'HTTP %{http_code}\\n' --cacert registry/certs/domain.crt https://localhost:5000/v2/\n./scripts/push-registry.sh",
+ok:"Registry menjawab HTTP 401 sebelum login, image hasil pull identik dengan image yang dipindai, serta katalog, tag, dan digest berhasil dicatat.",ev:"registry-catalog.json, registry-tags.json, registry-digests.json.",ctl:[12,14,15],
+fail:"Jika script menyebut image berubah sejak dipindai, ulangi langkah G sebelum push."},
+{id:"i",k:"I",short:"Secret tak tertanam",phase:"Distribusi",title:"Buktikan secret tidak masuk image",
+why:"Langkah ini mencari nilai secret aktif di history dan filesystem image. Nilainya dikirim lewat stdin agar tidak terlihat di argumen perintah, dan container dijalankan tanpa jaringan.",
+cmd:"docker history --no-trunc pens-web:1.0 > reports/docker-history.txt\ngrep -qF -f secrets/app_secret.txt reports/docker-history.txt && echo FAIL || echo PASS\ndocker run --rm -i --network none --entrypoint sh pens-web:1.0 \\\n  -c 'read -r s; grep -rqsF -- \"$s\" /app /opt /etc /usr/local && echo FAIL || echo PASS' \\\n  < secrets/app_secret.txt",
+ok:"Kedua pemeriksaan menghasilkan PASS.",ev:"docker-history.txt.",ctl:[16],
+fail:"Hasil PASS belum menjamin seluruh riwayat build bersih dari secret. Lengkapi dengan trivy-secret.txt dan audit build context."},
+{id:"j",k:"J",short:"Cleanup",phase:"Penutup",title:"Bersihkan lingkungan lab",
+why:"Ada dua pilihan. Anda bisa sekadar menghentikan service dan membiarkan isi registry tetap tersimpan, atau menghapus volume registry beserta cache Trivy. Amankan dulu isi reports/ sebelum menghapus apa pun.",
+cmd:"# hentikan, simpan isi registry\ndocker compose --profile tools down --remove-orphans\n# hapus registry dan cache Trivy (destruktif)\ndocker compose --profile tools down --volumes --remove-orphans",
+ok:"Tidak ada lagi container lab yang berjalan, dan reports/ sudah Anda amankan.",ev:"Direktori reports/ tetap tersimpan di host.",ctl:[],
+fail:"Bila aset registry lab tidak akan dipakai lagi, hapus juga domain.key dan htpasswd."}
+];
+
+const TOPO={
+a:{c:[["Host: ~/docker-lab/bab-8",[{i:"p",t:"~/docker-lab/bab-8",s:"direktori proyek",k:"dir"},{i:"o",t:"Akun lain di host",s:"pengguna selain Anda",k:"ext",y:2}]],
+      ["Isi direktori",[{i:"s",t:"secrets/",s:"mode 0700",k:"dir"},{i:"c",t:"registry/certs/",s:"mode 0700",k:"dir"},{i:"a",t:"registry/auth/",s:"mode 0700",k:"dir"},{i:"r",t:"reports/",s:"berisi .gitkeep",k:"dir"}]]],
+   e:[["p","s","dibuat, lalu chmod 700"],["p","c","dibuat, lalu chmod 700"],["p","a","dibuat, lalu chmod 700"],["p","r","dibuat, lalu touch .gitkeep"],["o","s","tidak bisa membuka isinya karena mode 0700",1]]},
+s:{c:[["Host: berkas yang Anda tulis",[{i:"ap",t:"app/",s:"app.py, Dockerfile, requirements.txt",k:"dir"},{i:"cy",t:"compose.yaml",s:"service, network, secret",k:"file"},{i:"sc",t:"scripts/",s:"empat script otomasi",k:"dir"},{i:"en",t:".env",s:"disalin dari .env.example",k:"file"},{i:"ig",t:".gitignore",s:"daftar pengecualian Git",k:"file"}]],
+      ["Dipakai oleh",[{i:"de",t:"Docker Engine",s:"build dan run",k:"tool",y:1},{i:"gt",t:"Repositori Git",s:"riwayat kode",k:"ext",y:4}]]],
+   e:[["ap","de","menjadi build context, disaring oleh .dockerignore"],["cy","de","mendefinisikan runtime yang diperkeras"],["sc","de","dijalankan pada langkah C sampai H"],["en","de","mengisi nilai variabel Compose"],["ig","gt","menahan .env, secret, kunci, dan reports/ agar tidak ikut di-commit",1]]},
+b:{c:[["Host: berkas",[{i:"sh",t:"scripts/*.sh",s:"empat script",k:"file"},{i:"py",t:"app/app.py",s:"aplikasi Flask",k:"file"},{i:"cy",t:"compose.yaml + .env",s:"konfigurasi Compose",k:"file"}]],
+      ["Host: pemeriksa",[{i:"bn",t:"bash -n",s:"cek sintaks shell",k:"tool"},{i:"pc",t:"python3 -m py_compile",s:"cek sintaks Python",k:"tool"},{i:"cc",t:"docker compose config",s:"--quiet, tanpa container",k:"tool"}]]],
+   e:[["sh","bn","diperiksa sintaksnya"],["py","pc","dikompilasi tanpa dijalankan"],["cy","cc","dirender dan divalidasi"]]},
+c:{c:[["Host: perintah",[{i:"or",t:"openssl rand -hex 32",s:"pembangkit secret",k:"tool"},{i:"gs",t:"generate-registry-assets.sh",s:"berjalan dengan umask 077",k:"tool"}]],
+      ["Container sementara",[{i:"hd",t:"httpd:2.4-alpine",s:"htpasswd -Bni, dihapus setelah selesai",k:"ctr",y:3}]],
+      ["Host: hasil",[{i:"as",t:"secrets/app_secret.txt",s:"0444 di direktori 0700",k:"file"},{i:"cr",t:"registry/certs/domain.crt",s:"0644, SAN localhost",k:"file"},{i:"ky",t:"registry/certs/domain.key",s:"0444 di direktori 0700",k:"file"},{i:"hp",t:"registry/auth/htpasswd",s:"0444, hash bcrypt",k:"file"}]]],
+   e:[["or","as","menulis 64 karakter hex"],["gs","cr","membuat sertifikat dengan openssl req"],["gs","ky","membuat kunci privat"],["gs","hd","mengirim password lewat stdin"],["hd","hp","menulis hash bcrypt"]]},
+d:{c:[["Host: klien",[{i:"dc",t:"docker push / pull",s:"melalui Docker Engine",k:"tool"},{i:"ca",t:"curl --cacert domain.crt",s:"klien dengan CA lab",k:"tool",y:1.6},{i:"nc",t:"curl tanpa CA",s:"klien tanpa CA lab",k:"tool"}]],
+      ["Docker Engine",[{i:"de",t:"Docker Engine",s:"insecure: 127.0.0.0/8",k:"tool"}]],
+      ["Container",[{i:"rg",t:"registry",s:"127.0.0.1:5000, TLS",k:"ctr",y:1}]]],
+   e:[["dc","de","meneruskan perintah push dan pull"],["de","rg","terhubung lewat TLS, tetapi galat sertifikat diabaikan",1],["ca","rg","sertifikat tervalidasi dengan CA lab"],["nc","rg","koneksi ditolak, curl berhenti dengan exit 60",1]]},
+e:{c:[["Host",[{i:"ap",t:"app/ + Dockerfile",s:"build context",k:"dir"},{i:"sc",t:"secrets/app_secret.txt",s:"mode 0444",k:"file"},{i:"cu",t:"curl",s:"http://127.0.0.1:8088/",k:"tool"},{i:"hb",t:"Docker Hub",s:"python:3.11.18-slim, registry:3.1.1",k:"ext"},{i:"rf",t:"domain.crt, domain.key, htpasswd",s:"aset registry",k:"file"}]],
+      ["Docker Engine",[{i:"im",t:"pens-web:1.0",s:"image hasil build",k:"img"},{i:"p8",t:"127.0.0.1:8088",s:"diteruskan ke 8080",k:"port",y:2},{i:"p5",t:"127.0.0.1:5000",s:"diteruskan ke 5000",k:"port"}]],
+      ["Container & volume",[{i:"ac",t:"app",s:"UID 10001, read-only, cap_drop ALL, app-net",k:"ctr",y:1},{i:"rc",t:"registry",s:"registry-net, TLS + htpasswd",k:"ctr",y:4},{i:"rv",t:"registry-data",s:"volume",k:"vol"}]]],
+   e:[["ap","im","dibangun dengan build --pull"],["hb","im","menyediakan base image"],["im","ac","dijalankan oleh compose up"],["sc","ac","dipasang ke /run/secrets sebagai bind mount read-only"],["cu","p8","mengirim GET /"],["p8","ac","port publish ke aplikasi"],["p5","rc","port publish ke registry"],["rf","rc","dipasang per file, read-only"],["rc","rv","menyimpan image yang di-push"]]},
+f:{c:[["Host",[{i:"vh",t:"verify-hardening.sh",s:"negative test",k:"tool"},{i:"hj",t:"reports/app-hostconfig.json",s:"evidence runtime",k:"file",y:3}]],
+      ["Docker Engine",[{i:"ex",t:"docker compose exec",s:"masuk sebagai UID 10001",k:"tool"},{i:"p8",t:"127.0.0.1:8088",s:"port aplikasi",k:"port"},{i:"p5",t:"127.0.0.1:5000",s:"port registry",k:"port"},{i:"di",t:"docker inspect",s:"HostConfig",k:"tool"}]],
+      ["Container",[{i:"ac",t:"app",s:"rootfs read-only, cap_drop ALL",k:"ctr"},{i:"rc",t:"registry",s:"TLS + htpasswd",k:"ctr",y:2}]]],
+   e:[["vh","ex","menjalankan id, touch /app/app.py, CapEff, Seccomp, test -r"],["ex","ac","pemeriksaan dari dalam container"],["vh","p8","meminta GET /health"],["p8","ac","diteruskan ke aplikasi"],["vh","p5","mencoba /v2/ tanpa login (harus 401) dan tanpa CA (harus exit 60)",1],["p5","rc","diteruskan ke registry"],["vh","di","membaca limit memory, swap, CPU, PID"],["di","hj","disimpan sebagai JSON"]]},
+g:{c:[["Host",[{i:"tar",t:"reports/pens-web-1.0.tar",s:"arsip image",k:"file",y:1},{i:"ap",t:"app/",s:"Dockerfile dan kode aplikasi",k:"dir"},{i:"rp",t:"reports/",s:"trivy-*, SBOM, gate-status, SHA256SUMS",k:"dir"},{i:"sx",t:"secrets/ dan registry/",s:"secret dan kunci privat",k:"dir"}]],
+      ["Docker Engine",[{i:"im",t:"pens-web:1.0",s:"image yang dipindai",k:"img"}]],
+      ["Container & volume",[{i:"tv",t:"trivy 0.74.0",s:"tanpa Docker socket, read-only",k:"ctr",y:1.4},{i:"tc",t:"trivy-cache",s:"volume database",k:"vol"},{i:"db",t:"Database Trivy",s:"diunduh dari internet",k:"ext"}]]],
+   e:[["im","tar","disimpan dengan docker image save"],["tar","tv","dibaca dari /workspace/reports (read-only)"],["ap","tv","dipasang sebagai /workspace/app:ro untuk pemeriksaan Dockerfile dan secret"],["sx","tv","sengaja tidak dipasang ke scanner",1],["tv","rp","laporan dikirim lewat stdout"],["db","tc","diunduh saat pemindaian pertama"],["tc","tv","dipakai ulang sebagai cache"]]},
+h:{c:[["Host",[{i:"ps",t:"push-registry.sh",s:"hanya bila gate PASS",k:"tool"},{i:"id",t:"reports/scanned-image-id.txt",s:"image ID hasil scan",k:"file"},{i:"rj",t:"reports/registry-*.json",s:"katalog, tag, digest",k:"file",y:3}]],
+      ["Docker Engine",[{i:"im",t:"pens-web:1.0",s:"image lokal",k:"img"},{i:"tg",t:"localhost:5000/pens-web:1.0",s:"tag registry",k:"img"},{i:"p5",t:"127.0.0.1:5000",s:"port registry",k:"port"}]],
+      ["Container & volume",[{i:"rc",t:"registry",s:"TLS + htpasswd",k:"ctr",y:2},{i:"rv",t:"registry-data",s:"volume",k:"vol"}]]],
+   e:[["id","ps","dibaca sebagai acuan"],["ps","im","image ID harus sama dengan hasil scan"],["ps","tg","login lewat stdin, lalu tag dan push"],["tg","p5","push, lalu pull ulang setelah tag lokal dihapus"],["p5","rc","TLS dan autentikasi htpasswd"],["rc","rv","menyimpan layer dan manifest"],["ps","p5","curl _catalog dan tags, password lewat stdin"],["p5","rj","katalog, tag, dan digest disimpan"]]},
+i:{c:[["Host",[{i:"sf",t:"secrets/app_secret.txt",s:"nilai yang dicari",k:"file"},{i:"hf",t:"reports/docker-history.txt",s:"history image",k:"file",y:1.5},{i:"gp",t:"grep -F -f",s:"pencarian di host",k:"tool"}]],
+      ["Docker Engine",[{i:"im",t:"pens-web:1.0",s:"image yang diperiksa",k:"img",y:1}]],
+      ["Container sementara",[{i:"pc",t:"pemeriksa pens-web:1.0",s:"--network none, dihapus setelah selesai",k:"ctr"}]]],
+   e:[["sf","pc","nilai dikirim lewat stdin, tidak muncul di argumen"],["im","pc","dijalankan dengan docker run --rm"],["im","hf","diekspor dengan docker history"],["hf","gp","menjadi teks yang diperiksa"],["sf","gp","menjadi pola pencarian"]]},
+j:{c:[["Host",[{i:"dn",t:"compose down --remove-orphans",s:"hentikan, simpan data",k:"tool"},{i:"dv",t:"compose down --volumes",s:"destruktif",k:"tool",y:2},{i:"rp",t:"reports/, secrets/, registry/",s:"tetap di host",k:"dir",y:4}]],
+      ["Docker Engine",[{i:"nt",t:"app-net, registry-net",s:"network",k:"vol",y:4}]],
+      ["Container & volume",[{i:"ac",t:"app",s:"container",k:"ctr"},{i:"rc",t:"registry",s:"container",k:"ctr"},{i:"rv",t:"registry-data",s:"isi registry",k:"vol"},{i:"tc",t:"trivy-cache",s:"database Trivy",k:"vol"}]]],
+   e:[["dn","ac","dihentikan dan dihapus"],["dn","rc","dihentikan dan dihapus"],["dn","nt","dihapus"],["dv","rv","dihapus permanen",1],["dv","tc","dihapus permanen",1]]}
+};
+const nodeTitle=(sid,nid)=>{for(const [,ns] of TOPO[sid].c)for(const n of ns)if(n.i===nid)return n.t;return nid};
+const CTL=[[1,"User non-root","e"],[2,"Rootfs read-only","f"],[3,"Path tulis terkontrol (/tmp)","f"],[4,"Capability nol","f"],[5,"NoNewPrivs","f"],[6,"Seccomp aktif","f"],[7,"Secret terbaca, tidak di env","c"],[8,"Tanpa Docker socket","f"],[9,"Limit memory, swap, CPU, PID","f"],[10,"Healthcheck","e"],[11,"Laporan scan lengkap","g"],[12,"Security gate dan image ID","g"],[13,"TLS registry via curl","f"],[14,"Registry menolak anonim","h"],[15,"Distribusi identik","h"],[16,"Secret tidak tertanam","i"]];
+const EV=[["app-hostconfig.json","f","Konfigurasi runtime efektif"],["app-image-config.json","f","Konfigurasi image"],["pens-web-1.0.tar","g","Arsip image yang dipindai"],["scanned-image-id.txt","g","Image ID yang dikunci untuk push"],["trivy-version.txt","g","Versi scanner"],["trivy-image.json","g","Seluruh temuan vulnerability"],["trivy-gate.txt","g","Temuan yang menentukan gate"],["trivy-config.txt","g","Misconfiguration Dockerfile"],["trivy-secret.txt","g","Pemindaian secret pada image"],["pens-web-1.0.cdx.json","g","SBOM CycloneDX"],["gate-status.txt","g","PASS atau BLOCKED"],["SHA256SUMS","g","Checksum laporan"],["registry-catalog.json","h","Repositori di registry"],["registry-tags.json","h","Tag pens-web"],["registry-digests.json","h","Digest image di registry"],["docker-history.txt","i","History image untuk pencarian secret"]];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const meas=document.createElement("canvas").getContext("2d");
+const TF='600 14px "Red Hat Text", system-ui, sans-serif',SF='400 13px "Red Hat Text", system-ui, sans-serif';
+const wrapT=(t,font,max)=>{meas.font=font;const fit=x=>meas.measureText(x).width<=max;const out=[];let cur="";
+  for(let w of String(t).split(" ")){
+    while(!fit(w)&&w.length>1){let k=w.length;while(k>1&&!fit(w.slice(0,k)))k--;const sep=Math.max(w.lastIndexOf("/",k-1),w.lastIndexOf(".",k-1),w.lastIndexOf("-",k-1),w.lastIndexOf("_",k-1));const cut=sep>=k/2?sep+1:k;if(cur){out.push(cur);cur=""}out.push(w.slice(0,cut));w=w.slice(cut)}
+    const c=cur?cur+" "+w:w;if(cur&&!fit(c)){out.push(cur);cur=w}else cur=c}
+  if(cur)out.push(cur);return out};
+const KS={dir:{f:"var(--code)",s:"var(--line)",w:1,tc:"var(--ink)",sc:"var(--muted)",r:6},file:{f:"var(--code)",s:"var(--line)",w:1,tc:"var(--ink)",sc:"var(--muted)",r:6},tool:{f:"var(--panel)",s:"var(--ink)",w:1,tc:"var(--ink)",sc:"var(--muted)",r:6},img:{f:"var(--panel)",s:"var(--ctr)",w:2.5,tc:"var(--ink)",sc:"var(--muted)",r:8},ctr:{f:"var(--ctr)",s:"var(--ctr)",w:1,tc:"#ffffff",sc:"#c9d4f0",r:8},vol:{f:"var(--code)",s:"var(--ink)",w:1,tc:"var(--ink)",sc:"var(--muted)",r:99},port:{f:"var(--code)",s:"var(--ink)",w:1,tc:"var(--ink)",sc:"var(--muted)",r:99},ext:{f:"none",s:"var(--muted)",w:1.2,tc:"var(--ink)",sc:"var(--muted)",r:6,d:"5 4"}};
+const box=(n,x,y,w)=>{const tl=wrapT(n.t,TF,w-22),sl=n.s?wrapT(n.s,SF,w-22):[];return{n,x,y,w,tl,sl,h:16+tl.length*18+sl.length*17}};
+const byId=Object.fromEntries(ST.map(s=>[s.id,s]));
+const proves={};ST.forEach(s=>s.ctl.forEach(n=>{(proves[n]=proves[n]||[]).push(s.k)}));
+const KEY="alur-bab8-selesai";
+let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(_){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(_){}};
+let cur="a",view="step",focusE=null,timer=null,tro=null;
+
+/* ---------- rute ---------- */
+const svg=document.getElementById("route"),fig=document.getElementById("fig");
+const PH=[];ST.forEach((s,i)=>{const p=PH[PH.length-1];if(p&&p.name===s.phase)p.end=i;else PH.push({name:s.phase,start:i,end:i})});
+const split=t=>{const w=t.split(" ");if(w.length<2)return[t];const h=Math.ceil(w.length/2);return[w.slice(0,h).join(" "),w.slice(h).join(" ")]};
+const node=(s,x,y)=>{
+  const act=view==="step"&&s.id===cur,fin=done.has(s.id);
+  const ring=`<circle class="ring" cx="${x}" cy="${y}" r="25" fill="none" stroke="${act?"#fff":"transparent"}" stroke-width="3"/>`;
+  const inner=s.gate?`<rect x="${x-17}" y="${y-17}" width="34" height="34" rx="5" transform="rotate(45 ${x} ${y})" fill="var(--mag)" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" fill="#fff" font-weight="700" font-size="17">${s.k}</text>`
+  :`<circle cx="${x}" cy="${y}" r="17" fill="${fin?"#0b1f4b":"#fff"}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" fill="${fin?"#fff":"#0b1f4b"}" font-weight="700" font-size="16">${s.k}</text>`;
+  const tick=fin?`<circle cx="${x+15}" cy="${y-15}" r="9" fill="#fff"/><path d="M${x+10.5} ${y-15} l3 3 l5.5 -6" fill="none" stroke="#0b1f4b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:"";
+  return `<a href="#langkah-${s.id}" aria-label="Langkah ${s.k}: ${esc(s.title)}${fin?", selesai":""}"${act?' aria-current="step"':""}>${ring}${inner}${tick}</a>`};
+const drawRoute=()=>{
+  const W=fig.clientWidth;const font=`font-family="Red Hat Display, system-ui, sans-serif"`;
+  if(W>=760){
+    fig.style.height="300px";const H=300,m=46,y=176,step=(W-2*m)/(ST.length-1),X=i=>m+i*step;
+    let o=`<g ${font}>`;
+    PH.forEach((p,j)=>{const x0=j?(X(p.start)+X(p.start-1))/2:0,x1=p.end<ST.length-1?(X(p.end)+X(p.end+1))/2:W;
+      o+=`<rect x="${x0}" y="12" width="${x1-x0}" height="${H-12}" fill="${j%2?"var(--zone2)":"var(--zone1)"}"/><text x="${(x0+x1)/2}" y="34" text-anchor="middle" fill="var(--bandsoft)" font-size="13" font-weight="500">${esc(p.name)}</text>`});
+    const gi=ST.findIndex(s=>s.gate),ge=X(ST.findIndex(s=>s.id==="e")),gg=X(gi);
+    o+=`<line x1="${X(0)}" y1="${y}" x2="${X(ST.length-1)}" y2="${y}" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`;
+    o+=`<path d="M${gg} ${y-26} C${gg} ${y-100} ${ge} ${y-100} ${ge} ${y-26}" fill="none" stroke="var(--mag)" stroke-width="3" stroke-dasharray="7 6"/><path d="M${ge-6} ${y-34} L${ge} ${y-24} L${ge+6} ${y-34}" fill="none" stroke="var(--mag)" stroke-width="3"/>`;
+    o+=`<text x="${(ge+gg)/2}" y="${y-110}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">BLOCKED</text><text x="${(ge+gg)/2}" y="${y-94}" text-anchor="middle" fill="var(--bandsoft)" font-size="13">perbarui, build ulang</text>`;
+    o+=`<text x="${(gg+X(gi+1))/2}" y="${y-14}" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">PASS</text>`;
+    ST.forEach((s,i)=>{const x=X(i);o+=node(s,x,y);const act=view==="step"&&s.id===cur;split(s.short).forEach((l,k)=>{o+=`<text x="${x}" y="${y+46+k*17}" text-anchor="middle" fill="#fff" font-weight="${act?700:400}" font-size="${step<96?12.5:14}">${esc(l)}</text>`})});
+    svg.innerHTML=o+"</g>";
+  }else{
+    const gap=48,ph=24,lx=58,top=8;let yy=top,ys=[],o=`<g ${font}>`,zones=[];
+    PH.forEach((p,j)=>{const z0=yy;yy+=ph;for(let i=p.start;i<=p.end;i++){ys[i]=yy+18;yy+=gap}zones.push([z0,yy,p.name,j])});
+    fig.style.height=(yy+4)+"px";
+    zones.forEach(([a,b,n,j])=>{o+=`<rect x="0" y="${a}" width="${W}" height="${b-a}" fill="${j%2?"var(--zone2)":"var(--zone1)"}"/><text x="${lx+34}" y="${a+17}" fill="var(--bandsoft)" font-size="13" font-weight="500">${esc(n)}</text>`});
+    o+=`<line x1="${lx}" y1="${ys[0]}" x2="${lx}" y2="${ys[ys.length-1]}" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`;
+    const ie=ST.findIndex(s=>s.id==="e"),ig=ST.findIndex(s=>s.gate);
+    o+=`<path d="M${lx-26} ${ys[ig]} C${lx-54} ${ys[ig]} ${lx-54} ${ys[ie]} ${lx-26} ${ys[ie]}" fill="none" stroke="var(--mag)" stroke-width="3" stroke-dasharray="6 5"/><path d="M${lx-34} ${ys[ie]-6} L${lx-24} ${ys[ie]} L${lx-34} ${ys[ie]+6}" fill="none" stroke="var(--mag)" stroke-width="3"/>`;
+    ST.forEach((s,i)=>{const act=view==="step"&&s.id===cur;o+=node(s,lx,ys[i]);o+=`<text x="${lx+34}" y="${ys[i]+5}" fill="#fff" font-size="15" font-weight="${act?700:400}">${esc(s.short)}${s.gate?`<tspan fill="var(--bandsoft)" font-size="13" font-weight="400"> · BLOCKED kembali ke E</tspan>`:""}</text>`});
+    svg.innerHTML=o+"</g>";
+  }
+};
+
+/* ---------- topologi ---------- */
+const drawBox=b=>{const k=KS[b.n.k];const r=Math.min(k.r,b.h/2);let o=`<g class="nd" data-n="${b.n.i}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${r}" fill="${k.f}" stroke="${k.s}" stroke-width="${k.w}"${k.d?` stroke-dasharray="${k.d}"`:""}/>`;let ty=b.y+22;const px=b.x+11;b.tl.forEach(l=>{o+=`<text x="${px}" y="${ty}" fill="${k.tc}" font-weight="600" font-size="14">${esc(l)}</text>`;ty+=18});b.sl.forEach(l=>{o+=`<text x="${px}" y="${ty}" fill="${k.sc}" font-size="13">${esc(l)}</text>`;ty+=17});return o+"</g>"};
+const drawTopo=tf=>{
+  const id=tf.dataset.id,T=TOPO[id],W=tf.clientWidth,sv=tf.firstElementChild;if(!W)return;
+  const B={};let o=`<g font-family="Red Hat Text, system-ui, sans-serif">`,H=0;
+  if(W>=560){
+    const n=T.c.length,G=W<800?44:64,cw=(W-G*(n-1))/n,SLOT=76,TOP=30;
+    T.c.forEach(([title,ns],ci)=>{const x=ci*(cw+G);o+=`<text x="${x}" y="15" fill="var(--muted)" font-size="13" font-weight="600">${esc(title)}</text>`;let yb=TOP;ns.forEach(nd=>{const b=box(nd,x,0,cw);b.y=Math.max(yb,TOP+(nd.y||0)*SLOT);b.c=ci;B[nd.i]=b;yb=b.y+b.h+12;H=Math.max(H,b.y+b.h)})});
+    let eo="",bo="";
+    T.e.forEach(([a,b,,al],i)=>{const A=B[a],Z=B[b];const y1=A.y+A.h/2,y2=Z.y+Z.h/2;let x1,x2,c1,c2;
+      if(A.c<Z.c){x1=A.x+A.w;x2=Z.x-2;const d=(x2-x1)/2;c1=x1+d;c2=x2-d}
+      else if(A.c>Z.c){x1=A.x;x2=Z.x+Z.w+2;const d=(x1-x2)/2;c1=x1-d;c2=x2+d}
+      else{const left=A.c===n-1;const off=Math.min(G-8,38);x1=left?A.x:A.x+A.w;x2=left?Z.x-2:Z.x+Z.w+2;c1=c2=left?A.x-off:A.x+A.w+off}
+      const col=al?"var(--mag)":"var(--ink)";const d=`M${x1} ${y1} C${c1} ${y1} ${c2} ${y2} ${x2} ${y2}`;
+      eo+=`<g data-e="${i}"><path d="${d}" fill="none" stroke="${col}" stroke-width="1.8"${al?' stroke-dasharray="6 5"':""} marker-end="url(#m-${id}-${al?"a":"n"})"/><path class="hit" d="${d}" fill="none" stroke="transparent" stroke-width="14"/></g>`;
+      const mx=(x1+3*c1+3*c2+x2)/8,my=(y1+3*y1+3*y2+y2)/8;
+      bo+=`<g data-e="${i}" class="hit"><circle cx="${mx}" cy="${my}" r="12" fill="var(--panel)" stroke="${col}" stroke-width="1.6"${al?' stroke-dasharray="3 2"':""}/><text x="${mx}" y="${my+4.5}" text-anchor="middle" font-size="13" font-weight="600" fill="${al?"var(--mag)":"var(--ink)"}">${i+1}</text></g>`});
+    o+=eo;Object.values(B).forEach(b=>{o+=drawBox(b)});o+=bo;
+  }else{
+    let y=0;const nw=(W-10)/2;
+    T.c.forEach(([title,ns])=>{o+=`<text x="0" y="${y+15}" fill="var(--muted)" font-size="13" font-weight="600">${esc(title)}</text>`;y+=26;
+      for(let r=0;r<ns.length;r+=2){const row=ns.slice(r,r+2).map((nd,j)=>box(nd,j*(nw+10),y,nw));const rh=Math.max(...row.map(b=>b.h));row.forEach(b=>{b.h=rh;o+=drawBox(b)});y+=rh+10}
+      y+=6});
+    H=y-16;
+  }
+  const defs=`<defs><marker id="m-${id}-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="m-${id}-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mag)"/></marker></defs>`;
+  sv.setAttribute("height",Math.ceil(H+4));sv.innerHTML=defs+o+"</g>";applyFocus();
+};
+const applyFocus=()=>{
+  const tf=document.querySelector(".tfig");if(!tf)return;const T=TOPO[cur];
+  tf.classList.toggle("focus",focusE!==null);
+  tf.querySelectorAll("[data-e]").forEach(g=>g.classList.toggle("on",+g.dataset.e===focusE));
+  const on=focusE===null?[]:[T.e[focusE][0],T.e[focusE][1]];
+  tf.querySelectorAll(".nd").forEach(g=>g.classList.toggle("on",on.includes(g.dataset.n)));
+  document.querySelectorAll(".tleg button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.e===focusE)));
+  const now=document.getElementById("now");
+  if(now){if(focusE===null)now.textContent="Klik nomor aliran pada diagram atau daftar di bawah untuk menyorotnya.";else{const [a,b,l]=T.e[focusE];now.innerHTML=`<b>Aliran ${focusE+1}</b> ${esc(nodeTitle(cur,a))} → ${esc(nodeTitle(cur,b))}: ${esc(l)}`}}
+};
+const stopPlay=()=>{if(timer){clearInterval(timer);timer=null}const p=document.getElementById("play");if(p){p.textContent="Putar alur";p.setAttribute("aria-pressed","false")}};
+const setFocus=i=>{focusE=(i===focusE?null:i);applyFocus()};
+
+/* ---------- tampilan ---------- */
+const V=document.getElementById("view");
+const updProg=()=>{const n=ST.filter(s=>done.has(s.id)).length;document.getElementById("pcount").textContent=`${n} dari ${ST.length}`;document.getElementById("pbar").style.width=(100*n/ST.length)+"%"};
+const kinds=`<div class="kinds" aria-label="Arti bentuk pada diagram">
+<span><svg width="26" height="16"><rect x="1" y="1" width="24" height="14" rx="4" fill="var(--panel)" stroke="var(--ink)"/></svg>Perintah di host</span>
+<span><svg width="26" height="16"><rect x="1" y="1" width="24" height="14" rx="4" fill="var(--code)" stroke="var(--line)"/></svg>Berkas atau direktori</span>
+<span><svg width="26" height="16"><rect x="1" y="1" width="24" height="14" rx="5" fill="var(--panel)" stroke="var(--ctr)" stroke-width="2.5"/></svg>Image</span>
+<span><svg width="26" height="16"><rect x="1" y="1" width="24" height="14" rx="5" fill="var(--ctr)"/></svg>Container</span>
+<span><svg width="26" height="16"><rect x="1" y="1" width="24" height="14" rx="7" fill="var(--code)" stroke="var(--ink)"/></svg>Port, volume, network</span>
+<span><svg width="26" height="16"><rect x="1" y="1" width="24" height="14" rx="4" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/></svg>Pihak luar</span>
+<span><svg width="26" height="16"><path d="M2 8h18" stroke="var(--mag)" stroke-width="2" stroke-dasharray="5 4"/><path d="M18 4l5 4-5 4" fill="none" stroke="var(--mag)" stroke-width="2"/></svg>Ditolak atau berisiko</span></div>`;
+const renderStep=()=>{
+  const i=ST.findIndex(s=>s.id===cur),s=ST[i],T=TOPO[s.id],prev=ST[i-1],next=ST[i+1],fin=done.has(s.id);
+  V.innerHTML=`<article class="card${s.gate?" gate":""}" aria-labelledby="st-title">
+  <div class="shead"><div class="badge"><span>${esc(s.k)}</span></div>
+    <div><p class="phase">${esc(s.phase)} · langkah ${i+1} dari ${ST.length}</p><h2 id="st-title">${esc(s.title)}</h2></div>
+    <button class="btn" type="button" id="done" aria-pressed="${fin}">${fin?"Selesai ✓":"Tandai selesai"}</button></div>
+  <div class="body"><div>
+    <p class="why">${esc(s.why)}</p>
+    ${s.files?`<ul class="files">${s.files.map(f=>`<li><b>${esc(f[0])}</b>${esc(f[1])}</li>`).join("")}</ul>`:`<div class="cmd"><pre><code>${esc(s.cmd)}</code></pre><button class="copy" type="button" id="copy">Salin</button></div>`}
+  </div><div class="side">
+    <div class="ok"><h3>Dianggap berhasil bila</h3><p>${esc(s.ok)}</p></div>
+    <div><h3>Bukti yang disimpan</h3><p>${esc(s.ev)}</p></div>
+    <div><h3>Kontrol yang dibuktikan</h3>${s.ctl.length?`<div class="chips">${s.ctl.map(n=>`<span class="chip">#${n} ${esc(CTL[n-1][1])}</span>`).join("")}</div>`:`<p>Langkah ini menyiapkan bekal untuk langkah berikutnya.</p>`}</div>
+    <p class="fail">${esc(s.fail)}</p></div></div>
+  <section class="topo" aria-labelledby="tp-title">
+    <div class="thead"><h3 id="tp-title">Topologi langkah ini</h3><div class="tctl"><button class="btn" type="button" id="play" aria-pressed="false">Putar alur</button><button class="btn" type="button" id="all">Tampilkan semua</button></div></div>
+    ${kinds}
+    <div class="tfig" data-id="${s.id}"><svg role="img" aria-label="Topologi langkah ${esc(s.k)}"></svg></div>
+    <p class="now" id="now" aria-live="polite"></p>
+    <ol class="tleg">${T.e.map((e,j)=>`<li><button type="button" data-e="${j}" aria-pressed="false"><span class="num${e[3]?" al":""}">${j+1}</span><span><b>${esc(nodeTitle(s.id,e[0]))}</b> → <b>${esc(nodeTitle(s.id,e[1]))}</b>: ${esc(e[2])}</span></button></li>`).join("")}</ol>
+  </section>
+  <div class="snav">
+    <a class="btn" ${prev?`href="#langkah-${prev.id}"`:`aria-disabled="true"`}>← ${prev?esc("Sebelumnya: "+prev.k+" · "+prev.short):"Awal praktikum"}</a>
+    <a class="btn" ${next?`href="#langkah-${next.id}"`:`aria-disabled="true"`}>${next?esc("Berikutnya: "+next.k+" · "+next.short):"Akhir praktikum"} →</a>
+  </div></article>`;
+  const tf=V.querySelector(".tfig");if(tro)tro.disconnect();tro=new ResizeObserver(()=>drawTopo(tf));tro.observe(tf);
+};
+const renderCtl=()=>{V.innerHTML=`<section class="card"><h2>Di mana setiap kontrol dibuktikan</h2><p class="intro">Ada enam belas kontrol pada Tabel Verifikasi PASS/FAIL cheatsheet. Klik huruf langkah untuk membukanya.</p><table class="stack"><thead><tr><th>No.</th><th>Kontrol</th><th>Dibuktikan di</th></tr></thead><tbody>${CTL.map(([n,name])=>`<tr><td class="n" data-l="No.">${n}</td><td data-l="Kontrol">${esc(name)}</td><td data-l="Dibuktikan di">${(proves[n]||[]).map(k=>`<a href="#langkah-${k.toLowerCase()}">${k}</a>`).join(", ")}</td></tr>`).join("")}</tbody></table></section>`};
+const renderEv=()=>{V.innerHTML=`<section class="card"><h2>Bukti yang terkumpul di <code>reports/</code></h2><p class="intro">Seperti inilah isi direktori ini setelah langkah I. Simpan baik-baik, karena laporan di dalamnya memuat informasi keamanan.</p><table class="stack"><thead><tr><th>Berkas</th><th>Dihasilkan</th><th>Isi</th></tr></thead><tbody>${EV.map(([f,id,d])=>`<tr><td data-l="Berkas"><code>${esc(f)}</code></td><td data-l="Dihasilkan"><a href="#langkah-${id}">${byId[id].k}</a></td><td data-l="Isi">${esc(d)}</td></tr>`).join("")}</tbody></table></section>`};
+const route=()=>{
+  stopPlay();focusE=null;const h=location.hash.slice(1);
+  if(h==="kontrol"){view="ctl";if(tro)tro.disconnect();renderCtl()}
+  else if(h==="bukti"){view="ev";if(tro)tro.disconnect();renderEv()}
+  else{view="step";const m=/^langkah-([a-z])$/.exec(h);if(m&&byId[m[1]])cur=m[1];renderStep()}
+  document.getElementById("tab-step").setAttribute("href","#langkah-"+cur);
+  [["tab-step","step"],["tab-ctl","ctl"],["tab-ev","ev"]].forEach(([t,v])=>{const a=document.getElementById(t);if(view===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  drawRoute();updProg();
+};
+
+/* ---------- interaksi ---------- */
+V.addEventListener("click",e=>{
+  const t=e.target;
+  const lb=t.closest(".tleg button");if(lb){stopPlay();setFocus(+lb.dataset.e);return}
+  const hit=t.closest(".tfig [data-e]");if(hit){stopPlay();setFocus(+hit.dataset.e);return}
+  if(t.closest("#all")){stopPlay();focusE=null;applyFocus();return}
+  if(t.closest("#play")){
+    if(timer){stopPlay();return}
+    const n=TOPO[cur].e.length,p=document.getElementById("play");p.textContent="Hentikan";p.setAttribute("aria-pressed","true");
+    focusE=0;applyFocus();timer=setInterval(()=>{if(focusE>=n-1){stopPlay();return}focusE++;applyFocus()},1800);return}
+  if(t.closest("#done")){if(done.has(cur))done.delete(cur);else done.add(cur);save();const b=document.getElementById("done");const f=done.has(cur);b.setAttribute("aria-pressed",String(f));b.textContent=f?"Selesai ✓":"Tandai selesai";drawRoute();updProg();return}
+  const cp=t.closest("#copy");if(cp){const pre=V.querySelector(".cmd pre"),txt=byId[cur].cmd;const fin=m=>{cp.textContent=m;setTimeout(()=>{cp.textContent="Salin"},1600)};const sel=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);fin("Terpilih")};try{navigator.clipboard.writeText(txt).then(()=>fin("Tersalin"),sel)}catch(_){sel()}}
+});
+V.addEventListener("click",e=>{const a=e.target.closest(".snav a[href]");if(a)setTimeout(()=>V.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}),0)});
+document.getElementById("reset").addEventListener("click",()=>{done.clear();save();route()});
+document.addEventListener("keydown",e=>{
+  if(view!=="step"||e.altKey||e.ctrlKey||e.metaKey)return;if(e.target.closest&&e.target.closest("pre,input,textarea"))return;
+  const i=ST.findIndex(s=>s.id===cur);
+  if(e.key==="ArrowRight"&&ST[i+1]){location.hash="langkah-"+ST[i+1].id}
+  else if(e.key==="ArrowLeft"&&ST[i-1]){location.hash="langkah-"+ST[i-1].id}
+});
+window.addEventListener("hashchange",route);
+const rro=new ResizeObserver(drawRoute);rro.observe(fig);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawRoute();const tf=document.querySelector(".tfig");if(tf)drawTopo(tf)});
+route();
+}
+</script>
+</body>
+</html>

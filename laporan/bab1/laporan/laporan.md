@@ -233,11 +233,14 @@ Docker Compose version v5.3.1
 #### E. Eksekusi Baseline Lengkap di Direktori Lab DevSecOps
 Eksekusi akhir di dalam direktori `~/devsecops-lab/` membuktikan bahwa seluruh prasyarat baseline telah terpenuhi secara utuh dan siap digunakan.
 
+![Pembuatan direktori lab dan docker version awal](../assets/Screenshot%202026-08-27%20102927.png)  
+*Gambar 5.7: Pembuatan struktur direktori `~/devsecops-lab` dan eksekusi awal `docker version` yang menampilkan versi Client 29.6.2 dan Server Docker Desktop 4.84.0.*
+
 ![Eksekusi docker version pada direktori devsecops-lab](../assets/Screenshot%202026-08-27%20102940.png)  
-*Gambar 5.7: Detail informasi Client dan Server Docker Engine.*
+*Gambar 5.8: Detail informasi Client dan Server Docker Engine.*
 
 ![Eksekusi lengkap baseline DevSecOps di Ubuntu WSL2](../assets/Screenshot%202026-08-27%20103004.png)  
-*Gambar 5.8: Hasil eksekusi lengkap `docker version`, `docker compose version`, `git`, `openssl`, `curl`, dan `docker info SecurityOptions`.*
+*Gambar 5.9: Hasil eksekusi lengkap `docker version`, `docker compose version`, `git`, `openssl`, `curl`, dan `docker info SecurityOptions`.*
 
 ```text
 affan@PC-PDEAFFAN-PDEK348:~$ mkdir -p ~/devsecops-lab/{app,policy,reports,sbom,keys}
