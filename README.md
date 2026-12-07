@@ -62,22 +62,26 @@ Setiap laporan mengikuti struktur laporan Bab 1:
 | 6 | Centralized Logging dengan Fluent Bit dan PostgreSQL | 18 | [md](laporan/bab6/laporan/laporan.md) · [pdf](laporan/bab6/laporan/laporan.pdf) |
 | 7 | Monitoring Resource dengan Prometheus, cAdvisor, Node Exporter, dan Grafana | 21 | [md](laporan/bab7/laporan/laporan.md) · [pdf](laporan/bab7/laporan/laporan.pdf) |
 | 8 | Docker Security: Hardening, Secrets, Trivy, dan Private Registry | 37 | [md](laporan/bab8/laporan/laporan.md) · [pdf](laporan/bab8/laporan/laporan.pdf) |
+| 9 | Identity and Access Management dengan Keycloak di Docker | 18 | [md](laporan/bab9/laporan/laporan.md) · [pdf](laporan/bab9/laporan/laporan.pdf) |
+| — | Tugas PMB DevSecOps Lab: Centralized Logging Portal PMB | 16 | [md](pmb-devsecops-lab/report/laporan.md) · [pdf](pmb-devsecops-lab/report/laporan.pdf) |
 | — | Demo Tugas | — | [pdf](laporan/Demo%20Tugas/Laporan%20Demo%20Tugas.pdf) |
 
 Catatan:
 
 - `laporan/bab5/laporan/laporan_lengkap.md` adalah versi alternatif Bab 5 dengan uraian tujuan yang lebih panjang. Versi resmi yang dikonversi ke PDF adalah `laporan.md`.
+- Laporan Tugas PMB berada di `pmb-devsecops-lab/report/` dengan tangkapan layar di `pmb-devsecops-lab/asset/`. Berkas `report.md` di folder yang sama adalah catatan lama dan tidak dikonversi.
 - `laporan/bab8/praktikum/alur-praktikum-bab8.html` adalah diagram alur pengerjaan Bab 8 dan bisa dibuka langsung di browser.
 
 ## Membuat Ulang PDF
 
-PDF Bab 2–8 dibuat dari `laporan.md` dengan skrip [`convert_md_to_pdf.py`](convert_md_to_pdf.py). Skrip ini membuat halaman cover (judul diambil dari baris `## ...` kedua, nama dan NIM dari baris `**Nama**`/`**NIM**`), menyisipkan gambar dari `laporan/babN/assets/`, lalu mencetaknya ke PDF memakai Microsoft Edge headless dengan gaya Times New Roman seperti laporan Bab 1. Data cover yang sama untuk semua bab (mata kuliah, dosen, kelas, tahun) diatur di bagian atas skrip.
+PDF Bab 2–9 dan laporan Tugas PMB dibuat dari `laporan.md` dengan skrip [`convert_md_to_pdf.py`](convert_md_to_pdf.py). Skrip ini membuat halaman cover (judul diambil dari baris `## ...` kedua, nama dan NIM dari baris `**Nama**`/`**NIM**`), menyisipkan gambar dari `laporan/babN/assets/`, lalu mencetaknya ke PDF memakai Microsoft Edge headless dengan gaya Times New Roman seperti laporan Bab 1. Data cover yang sama untuk semua bab (mata kuliah, dosen, kelas, tahun) diatur di bagian atas skrip.
 
 PDF Bab 1 dibuat langsung dari Microsoft Word dan menjadi acuan gaya; jangan ditimpa dengan skrip ini.
 
 ```bash
 # dari root repositori
-python convert_md_to_pdf.py bab6        # menghasilkan laporan/bab6/laporan/laporan.pdf
+python convert_md_to_pdf.py bab6                                 # → laporan/bab6/laporan/laporan.pdf
+python convert_md_to_pdf.py pmb-devsecops-lab/report/laporan.md  # → pmb-devsecops-lab/report/laporan.pdf
 ```
 
 Kebutuhan: Python 3 dan Microsoft Edge (`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`). Berkas `laporan.html` yang dibuat selama konversi otomatis dihapus setelah PDF jadi.
